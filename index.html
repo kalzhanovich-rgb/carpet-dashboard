@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1920">
+<title>Производственный цех</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; }
+body { font-family: 'Segoe UI', Arial, sans-serif; background: #0f1117; color: #e8eaf0; }
+.dash { padding: 28px 36px; background: #0f1117; width: 1920px; height: 1080px; display: flex; flex-direction: column; }
+
+/* HEADER */
+.header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 22px; padding-bottom: 18px; border-bottom: 1px solid #2a2d3a; flex-shrink: 0; }
+.header-left { display: flex; align-items: center; gap: 18px; }
+.logo { width: 60px; height: 60px; border-radius: 12px; background: #1D9E75; display: flex; align-items: center; justify-content: center; }
+.logo svg { width: 34px; height: 34px; }
+.title { font-size: 32px; font-weight: 700; color: #e8eaf0; }
+.subtitle { font-size: 22px; color: #8b90a0; margin-top: 4px; }
+.clock { font-size: 64px; font-weight: 700; color: #e8eaf0; font-variant-numeric: tabular-nums; line-height: 1; }
+.clock-date { font-size: 22px; color: #8b90a0; text-align: right; margin-top: 6px; }
+
+/* METRICS */
+.metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 20px; flex-shrink: 0; }
+.metric { background: #1a1d27; border-radius: 14px; padding: 20px 24px; }
+.metric-label { font-size: 18px; color: #8b90a0; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.04em; }
+.metric-value { font-size: 52px; font-weight: 700; color: #e8eaf0; line-height: 1; }
+.metric-sub { font-size: 18px; color: #8b90a0; margin-top: 6px; }
+.metric-good { color: #1D9E75; }
+.metric-warn { color: #e4a832; }
+.metric-bad { color: #e24b4a; }
+
+/* PLAN BARS */
+.plan-bar-wrap { background: #1a1d27; border-radius: 14px; padding: 18px 24px; margin-bottom: 20px; flex-shrink: 0; }
+.section-label { font-size: 18px; font-weight: 700; color: #8b90a0; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 12px; }
+.plan-labels { display: flex; justify-content: space-between; font-size: 20px; color: #8b90a0; margin-bottom: 10px; }
+.bar-track { height: 18px; background: #0f1117; border-radius: 99px; border: 1px solid #2a2d3a; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 99px; background: #1D9E75; }
+.bar-fill-warn { background: #e4a832; }
+.plan-row { margin-bottom: 14px; }
+.plan-row:last-of-type { margin-bottom: 0; }
+.plan-footer { display: flex; gap: 32px; margin-top: 14px; font-size: 20px; color: #8b90a0; }
+
+/* MACHINES */
+.machines-section { flex: 1; min-height: 0; }
+.machines-label { font-size: 18px; font-weight: 700; color: #8b90a0; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 12px; }
+.machines-grid { display: grid; grid-template-columns: repeat(9, 1fr); gap: 10px; }
+.machine { background: #1a1d27; border-radius: 12px; padding: 14px 16px; border: 1px solid #2a2d3a; }
+.machine-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.machine-name { font-size: 18px; font-weight: 700; color: #e8eaf0; }
+.machine-status { display: inline-flex; align-items: center; gap: 5px; font-size: 15px; border-radius: 99px; padding: 4px 10px; font-weight: 600; }
+.s-run { background: #0d2e22; color: #1D9E75; }
+.s-stop { background: #2e0d0d; color: #e24b4a; }
+.s-maint { background: #2e1f0a; color: #e4a832; }
+.dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+.machine-output { font-size: 30px; font-weight: 700; color: #e8eaf0; line-height: 1.1; }
+.machine-unit { font-size: 16px; color: #8b90a0; }
+.machine-progress { height: 5px; border-radius: 99px; background: #0f1117; margin-top: 8px; overflow: hidden; }
+.machine-progress-fill { height: 100%; border-radius: 99px; background: #1D9E75; }
+.machine-progress-stop { background: #e24b4a; }
+.machine-progress-maint { background: #e4a832; }
+
+/* FOOTER */
+.footer { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; padding-top: 14px; border-top: 1px solid #2a2d3a; font-size: 18px; color: #8b90a0; flex-shrink: 0; }
+.badge { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 99px; font-size: 18px; background: #0d2e22; color: #1D9E75; font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="dash">
+  <div class="header">
+    <div class="header-left">
+      <div class="logo">
+        <svg viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="2" y="2" width="3" height="14" rx="1" fill="white" opacity="0.9"/>
+          <rect x="7" y="5" width="3" height="11" rx="1" fill="white" opacity="0.7"/>
+          <rect x="13" y="2" width="3" height="14" rx="1" fill="white" opacity="0.9"/>
+        </svg>
+      </div>
+      <div>
+        <div class="title">Производственный цех</div>
+        <div class="subtitle">Смена: 08:00 — 20:00 &nbsp;·&nbsp; Линия А</div>
+      </div>
+    </div>
+    <div style="text-align:right">
+      <div class="clock" id="clock">--:--:--</div>
+      <div class="clock-date" id="datestr">--</div>
+    </div>
+  </div>
+
+  <div class="metrics">
+    <div class="metric">
+      <div class="metric-label">План смены (м²)</div>
+      <div class="metric-value">4 800</div>
+      <div class="metric-sub">норма на 12 ч</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Факт (м²)</div>
+      <div class="metric-value metric-good">3 240</div>
+      <div class="metric-sub">67.5% от плана</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Работает станков</div>
+      <div class="metric-value metric-good">14 <span style="font-size:28px;color:#8b90a0">/ 17</span></div>
+      <div class="metric-sub">3 на паузе</div>
+    </div>
+    <div class="metric">
+      <div class="metric-label">Брак</div>
+      <div class="metric-value metric-warn">2.1%</div>
+      <div class="metric-sub">норма &lt; 3%</div>
+    </div>
+  </div>
+
+  <div class="plan-bar-wrap">
+    <div class="section-label">Выполнение плана</div>
+    <div class="plan-row">
+      <div class="plan-labels"><span>Смена в целом</span><span style="color:#e8eaf0;font-weight:700">67.5%</span></div>
+      <div class="bar-track"><div class="bar-fill" style="width:67.5%"></div></div>
+    </div>
+    <div class="plan-row">
+      <div class="plan-labels"><span>По времени смены</span><span style="color:#e8eaf0;font-weight:700">58%</span></div>
+      <div class="bar-track"><div class="bar-fill bar-fill-warn" style="width:58%"></div></div>
+    </div>
+    <div class="plan-footer">
+      <span>Осталось: <b style="color:#e8eaf0">1 560 м²</b></span>
+      <span>Прогноз: <b style="color:#1D9E75">4 910 м² ✓</b></span>
+    </div>
+  </div>
+
+  <div class="machines-section">
+    <div class="machines-label">Станки — 17 единиц</div>
+    <div class="machines-grid" id="machines-grid"></div>
+  </div>
+
+  <div class="footer">
+    <span>Данные из ERP · обновление каждые 60 сек</span>
+    <span class="badge"><span class="dot"></span>Онлайн · Алматы (UTC+5)</span>
+  </div>
+</div>
+
+<script>
+const machines = [
+  {name:"Станок 01", status:"run", output:210, plan:240},
+  {name:"Станок 02", status:"run", output:198, plan:240},
+  {name:"Станок 03", status:"stop", output:0, plan:240},
+  {name:"Станок 04", status:"run", output:225, plan:240},
+  {name:"Станок 05", status:"run", output:215, plan:240},
+  {name:"Станок 06", status:"maint", output:0, plan:240},
+  {name:"Станок 07", status:"run", output:202, plan:240},
+  {name:"Станок 08", status:"run", output:218, plan:240},
+  {name:"Станок 09", status:"run", output:230, plan:240},
+  {name:"Станок 10", status:"stop", output:0, plan:240},
+  {name:"Станок 11", status:"run", output:195, plan:240},
+  {name:"Станок 12", status:"run", output:221, plan:240},
+  {name:"Станок 13", status:"run", output:208, plan:240},
+  {name:"Станок 14", status:"run", output:215, plan:240},
+  {name:"Станок 15", status:"maint", output:0, plan:240},
+  {name:"Станок 16", status:"run", output:203, plan:240},
+  {name:"Станок 17", status:"run", output:200, plan:240},
+];
+
+const statusMap = {
+  run:  {label:"Работает", cls:"s-run"},
+  stop: {label:"Стоит",    cls:"s-stop"},
+  maint:{label:"ТО",       cls:"s-maint"}
+};
+const progressCls = {
+  run:  "machine-progress-fill",
+  stop: "machine-progress-fill machine-progress-stop",
+  maint:"machine-progress-fill machine-progress-maint"
+};
+
+const grid = document.getElementById("machines-grid");
+machines.forEach(m => {
+  const pct = m.status === "run" ? Math.round((m.output / m.plan) * 100) : 0;
+  const s = statusMap[m.status];
+  grid.innerHTML += `
+    <div class="machine">
+      <div class="machine-header">
+        <span class="machine-name">${m.name}</span>
+        <span class="machine-status ${s.cls}"><span class="dot"></span>${s.label}</span>
+      </div>
+      <div class="machine-output">${m.status==="run" ? m.output : "—"} <span class="machine-unit">м²</span></div>
+      <div class="machine-progress"><div class="${progressCls[m.status]}" style="width:${pct}%"></div></div>
+    </div>`;
+});
+
+function updateClock() {
+  const now = new Date();
+  const utc = now.getTime() + now.getTimezoneOffset() * 60000;
+  const almaty = new Date(utc + 5 * 3600000);
+  const hh = String(almaty.getHours()).padStart(2,'0');
+  const mm = String(almaty.getMinutes()).padStart(2,'0');
+  const ss = String(almaty.getSeconds()).padStart(2,'0');
+  document.getElementById("clock").textContent = hh+':'+mm+':'+ss;
+  const days   = ['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'];
+  const months = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+  document.getElementById("datestr").textContent = days[almaty.getDay()]+', '+almaty.getDate()+' '+months[almaty.getMonth()];
+}
+updateClock();
+setInterval(updateClock, 1000);
+</script>
+</body>
+</html>
